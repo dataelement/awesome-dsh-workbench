@@ -1,0 +1,18 @@
+{
+  "url": "https://github.com/Tinayiii/psymemory-workbench",
+  "name": "PsyMemory 记忆工作台",
+  "nameEn": "PsyMemory Workbench",
+  "category": "productivity",
+  "description": {
+    "zh": "在本机整理日记与 AI 对话，逐条核对提取出的记忆，通过图谱回看相关人物、事件与原文，也可在 AI 对话中检索已授权的记忆。",
+    "en": "Organize journals and AI conversations locally, review extracted memories one by one, trace people and events to their sources in a graph, and retrieve authorized memories in AI chats."
+  },
+  "screenshots": [
+    "https://raw.githubusercontent.com/Tinayiii/psymemory-workbench/main/docs/images/0.5.0/graph-overview.png",
+    "https://raw.githubusercontent.com/Tinayiii/psymemory-workbench/main/docs/images/0.5.0/archive.png",
+    "https://raw.githubusercontent.com/Tinayiii/psymemory-workbench/main/docs/images/0.5.0/memory-review.png",
+    "https://raw.githubusercontent.com/Tinayiii/psymemory-workbench/main/docs/images/0.5.0/event-detail.png",
+    "https://raw.githubusercontent.com/Tinayiii/psymemory-workbench/main/docs/images/0.5.0/people.png"
+  ],
+  "tarball": "https://github.com/Tinayiii/psymemory-workbench/releases/download/v0.5.0/psy-memory-dsh-workbench-0.5.0.tgz"
+}
