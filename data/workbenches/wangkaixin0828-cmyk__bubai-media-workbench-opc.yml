@@ -1,0 +1,10 @@
+url: https://github.com/wangkaixin0828-cmyk/bubai-media-workbench-opc
+name: 不白自媒体工作台
+nameEn: Bubai Creator Workbench
+category: content
+description:
+  zh: 在 DSH Desktop 管理自媒体选题、文案、剪辑任务、成片与数据复盘，查看六款剪辑模板预览。
+  en: Manage content ideas, drafts, editing tasks, finished videos, and performance reviews in DSH Desktop, with previews for six editing styles.
+screenshots:
+  - https://raw.githubusercontent.com/wangkaixin0828-cmyk/bubai-media-workbench-opc/main/docs/images/dsh-workbench.png
+tarball: https://github.com/wangkaixin0828-cmyk/bubai-media-workbench-opc/releases/latest/download/dsh-bubai-media-workbench.tgz
