@@ -1,0 +1,14 @@
+url: https://github.com/x68x78-cyber/zmtjz
+name: 自媒体矩阵工作台
+nameEn: Media Matrix Workbench
+category: content
+description:
+  zh: 统一管理多账号定位、发布排期、内容复用、数据记录与阶段复盘，数据保存在本地浏览器。
+  en: Manage multi-account positioning, publishing schedules, content reuse, performance records, and reviews in a local browser workspace.
+screenshots:
+  - https://raw.githubusercontent.com/x68x78-cyber/zmtjz/main/docs/images/overview.png
+  - https://raw.githubusercontent.com/x68x78-cyber/zmtjz/main/docs/images/accounts.png
+  - https://raw.githubusercontent.com/x68x78-cyber/zmtjz/main/docs/images/schedule.png
+  - https://raw.githubusercontent.com/x68x78-cyber/zmtjz/main/docs/images/assets.png
+  - https://raw.githubusercontent.com/x68x78-cyber/zmtjz/main/docs/images/data.png
+tarball: https://github.com/x68x78-cyber/zmtjz/releases/download/v1.0.0/media-matrix-workbench-1.0.0.tgz
