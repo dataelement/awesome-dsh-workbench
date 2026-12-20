@@ -1,0 +1,13 @@
+url: https://github.com/x68x78-cyber/dsh-py
+name: 朋友圈内容工作台
+nameEn: Moments Workbench
+category: content
+description:
+  zh: 帮助整理朋友圈发布主题、照片、文案草稿、可见范围与发布节奏，所有数据保存在本机浏览器。
+  en: Organize Moments topics, photos, draft copy, visibility, and posting rhythm, with all data stored locally in the browser.
+screenshots:
+  - https://raw.githubusercontent.com/x68x78-cyber/dsh-py/main/docs/images/overview.webp
+  - https://raw.githubusercontent.com/x68x78-cyber/dsh-py/main/docs/images/ideas.webp
+  - https://raw.githubusercontent.com/x68x78-cyber/dsh-py/main/docs/images/calendar.webp
+  - https://raw.githubusercontent.com/x68x78-cyber/dsh-py/main/docs/images/drafts.webp
+tarball: https://github.com/x68x78-cyber/dsh-py/releases/latest/download/moments-workbench-1.0.0.tgz
