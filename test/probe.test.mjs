@@ -1,3 +1,4 @@
+import { preparePublication, probeCatalog } from '../scripts/probe-catalog.mjs'
 import { enrichMetrics } from '../scripts/metrics-lib.mjs'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
@@ -281,4 +282,80 @@ test('published distribution size boundaries match the download limit', async ()
     generated.distribution.bytes++
     await assert.rejects(() => buildPublishedCatalog([{ record: record(releaseUrl), generated }], []), /协议/)
   }
+})
+
+async function publicationFixture() {
+  const candidate = record()
+  const generated = await probeEntry(candidate, fixture())
+  const passed = { record: candidate, generated }
+  const failed = { record: candidate, error: { status: 'failed', code: 'repository-moved' } }
+  const previous = await buildPublishedCatalog([passed], [])
+  const other = JSON.parse(JSON.stringify(passed).replaceAll('owner/repo', 'owner/other'))
+  other.record.repository = 'other'
+  return { passed, failed, previous, other }
+}
+
+test('publication retains the entire last good record, never current failed metadata', async () => {
+  const { failed, previous, other } = await publicationFixture()
+  failed.record.entry.name = 'Unverified'
+  failed.record.entry.legacyWorkbenchIds = ['unverified']
+  const { catalog, retained } = await preparePublication([failed, other], [], async (url, options) => {
+    assert.equal(url, 'https://market.dshdesktop.com/index.json')
+    assert.equal(options.redirect, 'error')
+    return json(previous)
+  })
+  assert.deepEqual(retained, previous.workbenches)
+  assert.deepEqual(catalog.workbenches.map(item => item.id), ['owner/other'])
+  catalog.workbenches.push(...retained)
+  await validatePublishedCatalog(catalog)
+})
+
+test('a renamed or new failed listing cannot inherit a removed listing with the same name', async () => {
+  const { failed, previous, other } = await publicationFixture()
+  failed.record.owner = 'new-owner'
+  const { catalog, retained } = await preparePublication([other, failed], [], async () => json(previous))
+  assert.deepEqual(retained, [])
+  assert.deepEqual(catalog.workbenches.map(item => item.id), ['owner/other'])
+})
+
+test('publication fails closed on unavailable, oversized or inconsistent previous index', async () => {
+  const { failed, previous, other } = await publicationFixture()
+  previous.workbenches[0].version = '0.0.1'
+  for (const response of [new Response('', { status: 503 }), new Response('bad json'),
+    new Response(' ', { headers: { 'content-length': '2097153' } }), json(previous)]) {
+    await assert.rejects(() => preparePublication([failed, other], [], async () => response))
+  }
+})
+
+test('clean runs and total failures never depend on the public index', async () => {
+  const { passed, failed } = await publicationFixture()
+  const noFetch = () => assert.fail('unexpected fallback')
+  assert.deepEqual((await preparePublication([passed], [], noFetch)).retained, [])
+  await assert.rejects(() => preparePublication([failed], [], noFetch), /全部探测失败/)
+})
+
+test('mixed run writes a new index with the old failed listing intact and no unverified additions', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'mixed-index-'))
+  t.after(() => fs.rm(root, { recursive: true, force: true }))
+  const directory = path.join(root, 'data/workbenches')
+  await fs.mkdir(directory, { recursive: true })
+  await fs.copyFile(new URL('../data/categories.json', import.meta.url), path.join(root, 'data/categories.json'))
+  const yaml = await fs.readFile(new URL('./fixtures/valid/owner__repo.yml', import.meta.url), 'utf8')
+  for (const name of ['repo', 'other', 'new']) {
+    await fs.writeFile(path.join(directory, 'owner__' + name + '.yml'),
+      yaml.replaceAll('owner/repo', 'owner/' + name).replace('docs/images/overview.webp', 'main.png'))
+  }
+  const { other } = await publicationFixture()
+  const previous = await buildPublishedCatalog([other], [])
+  const mock = fixture({ repo: { stargazers_count: 1 } })
+  await probeCatalog({ root, fetchImpl: async url => {
+    if (url === 'https://market.dshdesktop.com/index.json') return json(previous)
+    if (url.endsWith('/owner/other')) return json({ full_name: 'new-owner/other' })
+    if (url.endsWith('/owner/new')) return new Response('', { status: 503 })
+    return mock.fetchImpl(url)
+  } })
+  const output = JSON.parse(await fs.readFile(path.join(root, 'data/index.json'), 'utf8'))
+  assert.deepEqual(output.workbenches.map(item => item.id), ['owner/other', 'owner/repo'])
+  assert.deepEqual(output.workbenches[0], previous.workbenches[0])
+  assert.equal(output.workbenches[1].version, pkg.version)
 })

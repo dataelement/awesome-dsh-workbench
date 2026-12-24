@@ -85,7 +85,7 @@ screenshots:
 - **Release**：`tarball` 使用 `latest/download/<资源名>` 时跟随最新发布；固定 tag 地址需要通过 PR 更新。
 - **源码**：跟随默认分支，发布时固定当次 commit。
 
-**PR 合并不等于立即上线。** 合并后还需市场目录发布成功；机器人合并会主动触发发布。若探测或发布失败，市场保留上次成功目录。客户端已安装的工作台仍需按更新提示操作。
+**PR 合并不等于立即上线。** 合并后还需市场目录发布成功；机器人合并会主动触发发布。若个别工作台探测失败，已上架的保留上次发布版本，未上架的暂缓展示，其他工作台继续更新。整批构建或部署失败时，市场保留上次成功目录。客户端已安装的工作台仍需按更新提示操作。
 
 [GitHub Actions 发布记录](https://github.com/dataelement/awesome-dsh-workbench/actions/workflows/build-catalog.yml) · [公开市场索引](https://market.dshdesktop.com/index.json)
 
