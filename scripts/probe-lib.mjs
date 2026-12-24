@@ -1,3 +1,4 @@
+import { contractSource, contractDistribution } from './contract-transfer.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import os from 'node:os'
@@ -171,17 +172,30 @@ export async function probeEntry(record, { fetchImpl = fetch } = {}) {
   const originalFetch = fetchImpl
   fetchImpl = (url, options = {}) => originalFetch(url, { ...options, signal: AbortSignal.timeout(30_000) })
   const { entry, owner, repository } = record
-  const repo = await responseJson(await fetchImpl(`https://api.github.com/repos/${owner}/${repository}`), '仓库')
-  if (typeof repo.full_name !== 'string' || repo.full_name.toLowerCase() !== `${owner}/${repository}`.toLowerCase()) throw new ProbeError('repository-moved', '请使用 GitHub 当前仓库主页，不能通过旧地址重复收录')
+  const id = `${owner}/${repository}`.toLowerCase()
+  const lookup = async key => responseJson(await fetchImpl(`https://api.github.com/repos/${key}`), '仓库')
+  const original = await lookup(`${owner}/${repository}`)
+  const moved = contractSource(id, original, entry)
+  const repo = moved ? await lookup(moved) : original
+  if (moved) contractSource(id, repo, entry)
+  const source = moved || `${owner}/${repository}`
+  const [sourceOwner, sourceRepo] = source.split('/')
+  if (typeof repo.full_name !== 'string' || repo.full_name.toLowerCase() !== source.toLowerCase()) throw new ProbeError('repository-moved', '请使用 GitHub 当前仓库主页，不能通过旧地址重复收录')
   if (repo.private) throw new ProbeError('unavailable', '仓库不是公开仓库')
   if (repo.archived) throw new ProbeError('archived', '仓库已归档')
   if (!repo.license?.spdx_id || repo.license.spdx_id === 'NOASSERTION') throw new ProbeError('missing-license', '仓库没有可识别的许可证')
-  const commit = await responseJson(await fetchImpl(`https://api.github.com/repos/${owner}/${repository}/commits/${encodeURIComponent(repo.default_branch)}`), '源码 commit')
+  const commit = await responseJson(await fetchImpl(`https://api.github.com/repos/${source}/commits/${encodeURIComponent(repo.default_branch)}`), '源码 commit')
   if (!/^[a-f0-9]{40}$/.test(commit.sha || '')) throw new ProbeError('unavailable', '未解析到完整源码 commit')
-  const pkg = await fetchJsonFile(fetchImpl, owner, repository, commit.sha, 'package.json')
+  const pkg = await fetchJsonFile(fetchImpl, sourceOwner, sourceRepo, commit.sha, 'package.json')
   const contract = validatePackage(pkg, { owner, repository })
   const name = entry.name
-  const distribution = await resolveDistribution(fetchImpl, entry, owner, repository, commit.sha, pkg, contract)
+  const distribution = moved
+    ? await contractDistribution({
+        release: await responseJson(await fetchImpl(`https://api.github.com/repos/${source}/releases/latest`), 'GitHub Release'),
+        pkg,
+        inspect: (url, expected) => inspectPackage(fetchImpl, url, { owner, repository, ...expected })
+      })
+    : await resolveDistribution(fetchImpl, entry, owner, repository, commit.sha, pkg, contract)
   const screenshots = []
   for (const [index, image] of entry.screenshots.entries()) {
     const url = screenshotUrl(image, owner, repository)
